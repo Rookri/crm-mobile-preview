@@ -51,6 +51,7 @@ svg { display: inline-block; vertical-align: middle; }
 .bg-cyan-50\/40{background-color:rgba(236,254,255,0.4);}
 .bg-emerald-50{background-color:rgb(236 253 245);}
 .bg-indigo-50{background-color:rgb(238 242 255);}
+.bg-indigo-50\/50{background-color:rgba(238,242,255,0.5);}
 .bg-rose-50{background-color:rgb(255 241 242);}
 .bg-sky-50{background-color:rgb(240 249 255);}
 .bg-slate-100{background-color:rgb(241 245 249);}
@@ -74,13 +75,16 @@ svg { display: inline-block; vertical-align: middle; }
 .border-amber-200{border-color:rgb(253 230 138);}
 .border-b{border-bottom-width:1px;border-bottom-style:solid;}
 .border-cyan-100{border-color:rgb(207 250 254);}
+.border-dashed{border-style:dashed;}
 .border-emerald-200{border-color:rgb(167 243 208);}
+.border-indigo-200{border-color:rgb(199 210 254);}
 .border-rose-200{border-color:rgb(254 205 211);}
 .border-sky-200{border-color:rgb(186 230 253);}
 .border-slate-100{border-color:rgb(241 245 249);}
 .border-slate-200{border-color:rgb(226 232 240);}
 .border-slate-200\/70{border-color:rgba(226,232,240,0.7);}
 .border-slate-200\/80{border-color:rgba(226,232,240,0.8);}
+.border-slate-300{border-color:rgb(203 213 225);}
 .border-slate-50{border-color:rgb(248 250 252);}
 .border-slate-700{border-color:rgb(51 65 85);}
 .border-slate-800{border-color:rgb(30 41 59);}
@@ -128,6 +132,8 @@ svg { display: inline-block; vertical-align: middle; }
 .h-16{height:4rem;}
 .h-2{height:0.5rem;}
 .h-2\.5{height:0.625rem;}
+.h-20{height:5rem;}
+.h-24{height:6rem;}
 .h-28{height:7rem;}
 .h-3{height:0.75rem;}
 .h-3\.5{height:0.875rem;}
@@ -192,6 +198,7 @@ svg { display: inline-block; vertical-align: middle; }
 .overflow-y-auto{overflow-y:auto;}
 .p-0{padding:0px;}
 .p-0\.5{padding:0.125rem;}
+.p-1{padding:0.25rem;}
 .p-2{padding:0.5rem;}
 .p-2\.5{padding:0.625rem;}
 .p-3{padding:0.75rem;}
@@ -227,6 +234,7 @@ svg { display: inline-block; vertical-align: middle; }
 .py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem;}
 .py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
 .py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem;}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem;}
 .relative{position:relative;}
 .right-14{right:3.5rem;}
 .right-2{right:0.5rem;}
@@ -284,6 +292,7 @@ svg { display: inline-block; vertical-align: middle; }
 .text-slate-800{color:rgb(30 41 59);}
 .text-slate-900{color:rgb(15 23 42);}
 .text-sm{font-size:0.875rem;line-height:1.25rem;}
+.text-teal-600{color:rgb(13 148 136);}
 .text-teal-700{color:rgb(15 118 110);}
 .text-teal-800{color:rgb(17 94 89);}
 .text-teal-900{color:rgb(19 78 74);}
@@ -681,13 +690,17 @@ const MODULE_META = [
 ];
 
 const SUBPAGES = [
-  { id: 'search',     label: '客户查询（全站搜索）' },
-  { id: 'student_new', label: '添加意向学员（新建表单）' },
-  { id: 'detail',     label: '学员详情（按3科分Tab）' },
-  { id: 'followup',   label: '写跟进（拨号后补记）' },
+  { id: 'search',         label: '客户查询（全站搜索）' },
+  { id: 'todo_dial',      label: '待拨打计划（延期/完成）' },
+  { id: 'student_new',    label: '添加意向学员（新建表单）' },
+  { id: 'detail',         label: '学员详情（含编辑/报课/合同）' },
+  { id: 'trial_enroll',   label: '报体验课（拍照传凭证）' },
+  { id: 'member_enroll',  label: '报名会员（合同/分账/定金）' },
+  { id: 'followup',       label: '写跟进（拨号后补记）' },
   { id: 'invitation_new', label: '创建体验邀约' },
-  { id: 'orders',     label: '订单管理 & 订单详情' },
-  { id: 'me',         label: '我的 & 个人业绩' }
+  { id: 'orders',         label: '订单/尾款/续费列表' },
+  { id: 'order_detail',   label: '订单详情（补款凭证/催款）' },
+  { id: 'me',             label: '我的 & 个人业绩' }
 ];
 
 const SCREEN_API_INFO = {
@@ -703,11 +716,15 @@ const SCREEN_API_INFO = {
   messages:       { name: '09 · 消息通知', desc: '展示未读/全部业务提醒，点击单条自动标为已读并跳对应 H5 页面；区管因后端无 reporting:notification:read 自动隐藏。', apis: ['GET /api/v1/notifications', 'PATCH /api/v1/notifications/{id}/read'] },
   approvals:      { name: '10 · 审批中心', desc: '仅督导(4类管辖馆)与运营/一管(13类全机构)可见，严格区分审批层级且禁自审；驳回必填原因，批准带防重锁死。', apis: ['POST /api/v1/lead-inbox/{id}/archive-decision', 'POST /api/v1/orders/{id}/member-contract/approve', 'POST /api/v1/quick-trial-contracts/{id}/approve'] },
   search:         { name: '全局客户查询', desc: '1字姓名/完整手机号/科目编号查跨科主档摘要，遵守 R07 不暴露完整电话，识别同号多子女并支持公海科目直领。', apis: ['GET /api/v1/customer-lookup/enrollment', 'POST /api/v1/lead-pool/{entry}/claim-public'] },
+  todo_dial:      { name: '待拨打计划', desc: '展示今日待跟进意向与在读会员计划，支持单手「延期」选择未来日期时间或「写跟进并完成」，支持新建跟进计划。', apis: ['GET /api/v1/follow-up-tasks', 'POST /api/v1/follow-up-tasks', 'PATCH /api/v1/follow-up-tasks/{id}'] },
   student_new:    { name: '添加意向学员', desc: '严格对齐 PC 端仅 4 项必填（姓名/联系人电话+关系/出生日期/单选意向科目），选填项默认折叠；内置 SP03 同手机号 2 选 1 查重弹窗与幂等防重提交。', apis: ['GET /api/v1/student-registrations/venues?subjectCode=', 'POST /api/v1/student-registrations (Idempotency-Key)'] },
-  detail:         { name: '学员详情（核心页）', desc: '基础主档 + 按篮球/羽毛球/英语分 Tab + 3列资产胶囊 + 跟进时间轴 + 底部固定 44px 一键拨号/写跟进/邀约/释放封存。', apis: ['GET /api/v1/students/{id}', 'GET /api/v1/students/{id}/subject-identities', 'GET /api/v1/students/{id}/follow-ups/page'] },
+  detail:         { name: '学员详情（核心页）', desc: '基础主档（支持编辑资料/改意向度/打标签）+ 按3科分Tab + 资产胶囊 + 报体验课/报名会员 + 跟进时间轴 + 订单合同(冻结/延期) + 底部44px一键拨号/写跟进/邀约/释放封存。', apis: ['GET /api/v1/students/{id}', 'PATCH /api/v1/students/{id}', 'PUT /api/v1/students/{id}/tag-profile', 'GET /api/v1/students/{id}/follow-ups/page'] },
+  trial_enroll:   { name: '报体验课', desc: '严格对齐 O01/O02/O18：选体验课包（0元/9.9元/19.9元三档首单自动生效）、未核验球馆选馆、手机拍照传付款图；原对接人继续跟进；在读会员自动分支本人跨科或直系亲属。', apis: ['GET /api/v1/orders/trial-enrollment-products', 'POST /api/v1/orders/trial-with-proof (Idempotency-Key)'] },
+  member_enroll:  { name: '报名会员', desc: '严格对齐 O13/O17/O19/O21：固定科目与球馆，必选新签/续费、主教练与班课产品；支持全款或定金部分支付、新签默认带出谈单老师20%分账、手机拍照上传合同与付款凭证。', apis: ['GET /api/v1/course-products', 'POST /api/v1/orders (multipart + Idempotency-Key)'] },
   followup:       { name: '写跟进', desc: '仅2项必填（跟进方式+沟通内容），支持拨号后自动承接、AI录音草稿、快捷短语追加、同步建下次计划与幂等防重提交。', apis: ['POST /api/v1/students/{id}/follow-ups', 'GET .../phone-follow-up/draft/latest'] },
   invitation_new: { name: '创建体验邀约', desc: '支持跨校区邀约，班课联动当天排课班次，1对1自选时间，只读展示剩余体验课次，可选转介绍。', apis: ['GET /api/v1/invitations/teaching-locations', 'GET /api/v1/invitations/time-options', 'POST /api/v1/invitations'] },
-  orders:         { name: '订单管理 & 订单详情', desc: '7角色可见（教研主管隐藏）；续费提醒子Tab仅向督导/区管/运营/一管开放；详情支持3态演示、线下补款凭证上传与催款。', apis: ['GET /api/v1/orders', 'GET /api/v1/renewal-reminders', 'POST /api/v1/orders/{id}/member-contract/receipts'] },
+  orders:         { name: '订单管理 / 待补尾款 / 续费提醒', desc: '7角色可见（教研主管隐藏）；续费提醒子Tab严格按 commerce:lesson-account:read 仅对督导/区管/运营/一管开放；支持状态筛选并点击进入订单详情。', apis: ['GET /api/v1/orders', 'GET /api/v1/orders?outstandingOnly=true', 'GET /api/v1/renewal-reminders'] },
+  order_detail:   { name: '订单详情', desc: '4步进度条 + 3态切换（待补尾款/已驳回/已付清待确认合同）+ 线下补款凭证上传 Bottom Sheet + 催款记录登记。', apis: ['GET /api/v1/orders/{id}', 'POST /api/v1/orders/{id}/member-contract/receipts', 'POST /api/v1/orders/{id}/collection-records'] },
   me:             { name: '我的 & 个人业绩', desc: '复用 /reports/personal 展示本月4大KPI与近6月趋势图，展示兼岗/数据范围与安全退出登录。', apis: ['GET /api/v1/reports/personal', 'GET /api/v1/goals/my-monthly-target', 'GET /api/v1/auth/me'] }
 };
 
@@ -752,9 +769,26 @@ const st = {
   followSubmitting: false,
   invFormat: 'CLASS',
   invSlot: 's1',
-  orderTab: 'DETAIL', // LIST | BALANCE | RENEW | DETAIL
+  orderTab: 'LIST', // LIST | BALANCE | RENEW
+  orderStatusFilter: 'ALL',
   orderVariant: 'BALANCE',
   balancePayMethod: '微信',
+  // Trial & Member Enroll state
+  trialPkg: '9.9_1',
+  trialProofUploaded: false,
+  trialSubmitting: false,
+  memSignType: 'NEW', // NEW | RENEW
+  memPkg: '60_4800',
+  memPaidNow: '4800',
+  memSplitOpen: false,
+  memProofUploaded: false,
+  memSubmitting: false,
+  // Student Detail editable state
+  detailIntention: '80%',
+  detailTags: ['#重点维护', '#周末班'],
+  contractFrozen: false,
+  // Todo dial list
+  doneTodoIds: [],
   quotaUsed: 142,
   claimedPoolIds: [],
   chartIdx: 5,
@@ -1180,8 +1214,11 @@ function renderMyIntents() {
     ${renderSubHeader('我的意向学员', 'home', `<div class="flex items-center gap-1 mr-1"><button onclick="goScreen('search')" class="w-9 h-9 flex items-center justify-center rounded-full text-slate-600">${icon('search','w-4 h-4')}</button><button onclick="goScreen('student_new')" class="h-9 px-3 rounded-lg text-xs font-semibold text-white shrink-0" style="background:#ff6f6f;">+ 添加</button></div>`)}
     <div class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2 space-y-2">
       <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg" style="background:#e5faf7;color:#0f766e;">
-        <span>我的意向 <b>${st.quotaUsed}</b> 人 · 库容上限 ${R().quota.split('/')[0]}</span>
-        <button onclick="goScreen('public_pool')" class="font-semibold underline">去公海</button>
+        <span>我的意向 <b>${st.quotaUsed}</b> 人 · 上限 ${R().quota.split('/')[0]}</span>
+        <div class="flex items-center gap-2.5">
+          <button onclick="goScreen('todo_dial')" class="font-semibold underline">待拨打(3)</button>
+          <button onclick="goScreen('public_pool')" class="font-semibold underline">去公海</button>
+        </div>
       </div>
       <div class="flex items-center justify-between">
         <button onclick="showToast('下拉排序：入库时间↓ / 释放倒计时↑ / 意向度↓')" class="h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center gap-1">${icon('sort','w-3.5 h-3.5')} 入库时间 ↓</button>
@@ -1632,7 +1669,7 @@ function renderDeduction() {
           <div class="bg-white rounded-xl p-3 border border-slate-200/70 space-y-2">
             <div class="flex justify-between items-center">
               <div class="flex items-center gap-1.5"><span class="text-sm font-semibold text-slate-900">${m.name}</span><span class="text-[11px] px-1.5 py-0.5 rounded ${m.type==='试听'?'bg-amber-50 text-amber-700':'bg-emerald-50 text-emerald-700'}">${m.type}</span><span class="text-[11px] ${m.low?'text-rose-600 font-semibold':'text-slate-400'}">剩${m.left}</span></div>
-              <span class="text-xs text-slate-400">${m.owner}</span>
+              <div class="flex items-center gap-1.5"><button onclick="openLessonReviewSheet('${m.name}')" class="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium text-slate-600">课评</button><span class="text-xs text-slate-400">${m.owner}</span></div>
             </div>
             ${m.low ? `<div class="text-[11px] px-2 py-1 rounded bg-amber-50 text-amber-700">余课不足（剩1节），不阻断点名，课后可沟通续费</div>` : ''}
             <div class="grid grid-cols-4 gap-1.5">
@@ -1953,34 +1990,292 @@ function renderStudentNew() {
   `;
 }
 
+function openLessonReviewSheet(name) {
+  openSheet(`
+    <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div class="text-sm font-semibold text-slate-900">填写课后点评 · ${name}</div>
+      <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <div class="flex flex-wrap gap-1.5">${['训练积极认真','运球节奏进步明显','体能有待加强','课堂互动活跃'].map(t=>`<button onclick="const el=document.getElementById('lr-txt');el.value=(el.value?el.value+'；':'')+'${t}'" class="px-2.5 py-1 rounded-full bg-slate-100 text-xs text-slate-600">+ ${t}</button>`).join('')}</div>
+      <textarea id="lr-txt" rows="3" placeholder="输入本节课后表现与建议..." class="w-full rounded-lg border border-slate-200 p-2.5 text-sm"></textarea>
+    </div>
+    <div class="p-4 border-t border-slate-100 flex gap-2.5">
+      <button onclick="closeSheet()" class="flex-1 h-11 rounded-xl border border-slate-200 text-sm text-slate-700">取消</button>
+      <button onclick="if(!document.getElementById('lr-txt').value.trim()){showToast('请输入点评内容','warn');return;}closeSheet();showToast('已保存「${name}」课后点评','success')" class="flex-1 h-11 rounded-xl text-sm font-semibold text-slate-900" style="background:#0fd9c9;">保存课评</button>
+    </div>
+  `);
+}
+
+function openEditStudentSheet() {
+  openSheet(`
+    <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div class="text-sm font-semibold text-slate-900">编辑基础资料与标签 · 林子轩</div>
+      <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+    </div>
+    <div class="p-4 space-y-3 overflow-y-auto text-sm">
+      <div class="grid grid-cols-2 gap-2">
+        <div><div class="text-xs text-slate-500 mb-1">学员姓名</div><input value="林子轩" class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm"/></div>
+        <div><div class="text-xs text-slate-500 mb-1">年级</div><select class="w-full h-10 rounded-lg border border-slate-200 px-2.5 text-sm bg-white"><option>二年级</option><option>三年级</option></select></div>
+      </div>
+      <div><div class="text-xs text-slate-500 mb-1">在读学校</div><input value="红谷滩实验小学" class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm"/></div>
+      <div>
+        <div class="text-xs text-slate-500 mb-1.5">报课意向度</div>
+        <div class="grid grid-cols-6 gap-1">${['0%','20%','40%','60%','80%','100%'].map(v=>`<button onclick="st.detailIntention='${v}';openEditStudentSheet()" class="h-9 rounded-lg text-xs border" style="${st.detailIntention===v?'background:#16202e;color:#fff;border-color:#16202e;':'background:#f8fafc;color:#475569;border-color:#e2e8f0;'}">${v}</button>`).join('')}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500 mb-1.5">个人标签（点击增删）</div>
+        <div class="flex flex-wrap gap-1.5">${['#重点维护','#周末班','#暑期意向','#老带新'].map(t=>{const on=st.detailTags.includes(t);return `<button onclick="if(st.detailTags.includes('${t}')){st.detailTags=st.detailTags.filter(x=>x!=='${t}')}else{st.detailTags.push('${t}')};openEditStudentSheet()" class="px-2.5 py-1 rounded-full text-xs border" style="${on?'background:#e5faf7;border-color:#0fd9c9;color:#0f766e;font-weight:600;':'background:#fff;border-color:#e2e8f0;color:#64748b;'}">${t}</button>`;}).join('')}</div>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-100 flex gap-2.5">
+      <button onclick="closeSheet()" class="flex-1 h-11 rounded-xl border border-slate-200 text-sm text-slate-700">取消</button>
+      <button onclick="closeSheet();showToast('资料与标签已更新','success');renderScreen()" class="flex-1 h-11 rounded-xl text-sm font-semibold text-slate-900" style="background:#0fd9c9;">保存修改</button>
+    </div>
+  `);
+}
+
+function openContractExtensionSheet() {
+  openSheet(`
+    <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div class="text-sm font-semibold text-slate-900">申请合同延期（O24）</div>
+      <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+    </div>
+    <div class="p-4 space-y-3 text-sm">
+      <div class="rounded-lg p-2.5 text-xs bg-sky-50 border border-sky-200 text-sky-700">规则提示：累计延期 ≤3 个月由<b>管辖馆督导</b>审批；＞3 个月由<b>运营/一管</b>审批。</div>
+      <div><div class="text-xs text-slate-600 mb-1">延期月数 *</div><select id="ext-m" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm bg-white"><option value="1">1 个月（走督导审批）</option><option value="3">3 个月（走督导审批）</option><option value="4">4 个月（走运营/一管审批）</option></select></div>
+      <textarea id="ext-r" rows="2" placeholder="请填写延期原因（必填，如生病/外出）" class="w-full rounded-lg border border-slate-200 p-2.5 text-sm"></textarea>
+    </div>
+    <div class="p-4 border-t border-slate-100 flex gap-2.5">
+      <button onclick="closeSheet()" class="flex-1 h-11 rounded-xl border border-slate-200 text-sm text-slate-700">取消</button>
+      <button onclick="if(!document.getElementById('ext-r').value.trim()){showToast('请填写延期原因','warn');return;}const m=document.getElementById('ext-m').value;closeSheet();showToast('延期申请已提交（将路由至'+(Number(m)<=3?'督导':'运营/一管')+'审批）','success')" class="flex-1 h-11 rounded-xl text-sm font-semibold text-slate-900" style="background:#0fd9c9;">提交延期申请</button>
+    </div>
+  `);
+}
+
+function openTrialEntryForMember() {
+  openSheet(`
+    <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div class="text-sm font-semibold text-slate-900">在读会员报体验课（O01 分支）</div>
+      <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+    </div>
+    <div class="p-4 space-y-2.5">
+      <div class="text-xs text-slate-500">该学员已是篮球在读会员，请选择体验方式：</div>
+      <button onclick="closeSheet();goScreen('trial_enroll')" class="w-full text-left p-3.5 rounded-xl border border-teal-400 bg-teal-50/50"><div class="text-sm font-semibold text-slate-900">本人体验其他科目（羽毛球 / 英语）</div><div class="text-xs text-slate-500 mt-0.5">在原学员主档下跨科报体验课</div></button>
+      <button onclick="closeSheet();goScreen('student_new')" class="w-full text-left p-3.5 rounded-xl border border-slate-200"><div class="text-sm font-semibold text-slate-900">直系亲属体验（兄弟姐妹）</div><div class="text-xs text-slate-500 mt-0.5">新建独立孩子档案后再报体验课</div></button>
+    </div>
+  `);
+}
+
+function renderTodoDial() {
+  const todos = [
+    { id:'td1', name:'陈思语', subj:'BASKETBALL', stType:'intent', stText:'预存待邀约', time:'今日 15:00', topic:'确认周六下午 U8 基础班试听名额与到馆路线', phone:'138****5621' },
+    { id:'td2', name:'林子轩', subj:'BASKETBALL', stType:'member', stText:'在读会员', time:'今日 18:00', topic:'月度回访：核实本月训练出勤与续课意愿', phone:'138****5621' },
+    { id:'td3', name:'赵一诺', subj:'BADMINTON', stType:'pending', stText:'剩2天释放', time:'今日 19:30', topic:'体验后回访报价方案，推动正式签约', phone:'139****8834' }
+  ].filter(t => !st.doneTodoIds.includes(t.id));
+  return `
+    ${renderSubHeader('待拨打计划', 'my_intents', `<button onclick="showToast('打开新建拨打计划 Bottom Sheet')" class="h-9 px-2.5 rounded-lg text-xs font-semibold text-slate-900 mr-1" style="background:#0fd9c9;">+ 新建</button>`)}
+    <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-2.5">
+      <div class="rounded-xl px-3 py-2 text-xs bg-slate-100 text-slate-500">说明：待拨打列表手机号固定脱敏，点击学员可进详情一键拨号。</div>
+      ${todos.length === 0 ? `<div class="bg-white rounded-xl p-8 text-center text-xs text-slate-400">今日待拨打计划已全部完成 🎉</div>` : todos.map(t => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-2">
+          <div onclick="goScreen('detail')" class="cursor-pointer flex items-center justify-between">
+            <div class="flex items-center gap-1.5"><span class="text-[15px] font-semibold text-slate-900">${t.name}</span>${subjectBadge(t.subj)}${statusBadge(t.stType,t.stText)}</div>
+            <span class="text-xs font-semibold text-amber-600 tabular-nums">${t.time}</span>
+          </div>
+          <div class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg truncate">${t.topic}</div>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="text-xs font-mono text-slate-400">${t.phone}</span>
+            <div class="flex gap-2">
+              <button onclick="showToast('已延期至明天 15:00')" class="h-10 px-3 rounded-xl border border-slate-200 text-xs text-slate-700">延期</button>
+              <button onclick="st.doneTodoIds.push('${t.id}');st.fromDialBanner=false;goScreen('followup')" class="h-10 px-3 rounded-xl text-xs font-semibold text-slate-900" style="background:#0fd9c9;">写跟进完成</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderTrialEnroll() {
+  const pkgs = [
+    { id:'0_1',   name:'0元 1 节体验课',   price:'¥0',   auto:true,  needProof:false, note:'6个月内首单自动生效，无需付款图' },
+    { id:'9.9_1', name:'9.9元 1 节体验课', price:'¥9.9', auto:true,  needProof:true,  note:'三档自动生效（需上传PNG/JPG截图）' },
+    { id:'19.9_2',name:'19.9元 2 节体验课',price:'¥19.9',auto:true,  needProof:true,  note:'三档自动生效（买1赠1总≤2节）' },
+    { id:'99_4',  name:'99元 4 节体验包',  price:'¥99',  auto:false, needProof:true,  note:'超2节，提交后需运营/一管审批' }
+  ];
+  const cur = pkgs.find(p => p.id === st.trialPkg) || pkgs[1];
+  return `
+    ${renderSubHeader('报体验课', 'detail')}
+    <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 flex items-center justify-between">
+        <div><div class="text-sm font-semibold text-slate-900">林子轩 · 英语</div><div class="text-xs text-slate-400">高新英语馆 · 原对接人继续跟进（O01）</div></div>
+        ${subjectBadge('ENGLISH')}
+      </div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-100 space-y-2.5">
+        <div class="text-xs font-semibold text-slate-700">选择体验课包 <span class="text-rose-500">*</span></div>
+        ${pkgs.map(p => `
+          <button onclick="st.trialPkg='${p.id}';renderScreen()" class="w-full text-left p-3 rounded-xl border transition space-y-1" style="${st.trialPkg===p.id?'background:#e5faf7;border-color:#0fd9c9;':'background:#fff;border-color:#e2e8f0;'}">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-900">${p.name}</span>
+              <span class="text-sm font-bold text-slate-900 tabular-nums">${p.price}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">${p.note}</span>
+              ${p.auto ? statusBadge('member','自动生效') : statusBadge('pending','需运营审批')}
+            </div>
+          </button>
+        `).join('')}
+      </div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-100 space-y-3">
+        <div><div class="text-xs font-semibold text-slate-700 mb-1">有效期（默认 2 个月，最长 4 个月）</div><select class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm bg-white"><option>2 个月（至 2027-02-19）</option><option>3 个月（至 2027-03-19）</option><option>4 个月（至 2027-04-19）</option></select></div>
+        ${cur.needProof ? `
+          <div>
+            <div class="text-xs font-semibold text-slate-700 mb-1">付款截图 <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">（PNG/JPG 自动生效，PDF 走人工审）</span></div>
+            <button onclick="st.trialProofUploaded=true;renderScreen();showToast('已拍照上传付款截图','success')" class="w-full h-24 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 text-xs" style="${st.trialProofUploaded?'border-color:#0fd9c9;background:#e5faf7;color:#0f766e;':'border-color:#cbd5e1;background:#f8fafc;color:#64748b;'}">
+              ${icon(st.trialProofUploaded?'check':'upload','w-5 h-5')}
+              <span>${st.trialProofUploaded ? '已上传：微信收款截图_1745.jpg（点击重拍）' : '点击拍照或从相册上传付款截图'}</span>
+            </button>
+          </div>
+        ` : `<div class="rounded-lg p-2.5 text-xs bg-emerald-50 text-emerald-700">0元首档体验无需上传付款截图，提交即刻生效。</div>`}
+      </div>
+    </div>
+    <div class="shrink-0 bg-white border-t border-slate-200 p-3">
+      <button onclick="if(${cur.needProof}&&!st.trialProofUploaded){showToast('请先上传付款截图','warn');return;}st.trialSubmitting=true;renderScreen();setTimeout(()=>{st.trialSubmitting=false;st.trialProofUploaded=false;showToast('${cur.auto?'体验课包已自动生效':'已提交运营审核'}','success');goScreen('detail');},750)" ${st.trialSubmitting?'disabled':''} class="w-full h-12 rounded-xl font-semibold text-sm text-white" style="background:#ff6f6f;">${st.trialSubmitting?'提交中...':'提交报体验课（'+cur.price+'）'}</button>
+    </div>
+  `;
+}
+
+function renderMemberEnroll() {
+  const pkgMap = { '60_4800':{ name:'60节全年进阶班课包', amt:4800 }, '30_2680':{ name:'30节半年标准班课包', amt:2680 } };
+  const cur = pkgMap[st.memPkg];
+  const paidNum = Number(st.memPaidNow || 0);
+  const isDeposit = paidNum > 0 && paidNum < cur.amt;
+  return `
+    ${renderSubHeader('报名会员套餐', 'detail')}
+    <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-3">
+        <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-900">林子轩 · 英语 · 高新英语馆</span>${subjectBadge('ENGLISH')}</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1.5">签约类型 <span class="text-rose-500">*</span></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="st.memSignType='NEW';renderScreen()" class="h-10 rounded-xl text-xs font-semibold border" style="${st.memSignType==='NEW'?'background:#16202e;color:#fff;border-color:#16202e;':'background:#f8fafc;color:#475569;border-color:#e2e8f0;'}">新签（本科目首单）</button>
+            <button onclick="st.memSignType='RENEW';renderScreen()" class="h-10 rounded-xl text-xs font-semibold border" style="${st.memSignType==='RENEW'?'background:#16202e;color:#fff;border-color:#16202e;':'background:#f8fafc;color:#475569;border-color:#e2e8f0;'}">续费</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1">主教练 <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">（锁合同后自动转归主教练 M05）</span></div>
+          <select class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm bg-white"><option>Amy老师（高新英语馆）</option><option>Kevin老师（高新英语馆）</option></select>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1">班课产品 <span class="text-rose-500">*</span></div>
+          <select onchange="st.memPkg=this.value;st.memPaidNow=String(this.value==='60_4800'?4800:2680);renderScreen()" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm bg-white">
+            <option value="60_4800" ${st.memPkg==='60_4800'?'selected':''}>60节全年进阶班课包（¥4,800）</option>
+            <option value="30_2680" ${st.memPkg==='30_2680'?'selected':''}>30节半年标准班课包（¥2,680）</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">本次实付金额（元）<span class="text-rose-500">*</span></span><span class="text-slate-400">应收 ¥${cur.amt}</span></div>
+          <input type="number" value="${st.memPaidNow}" oninput="st.memPaidNow=this.value;renderScreen()" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm font-mono font-bold"/>
+          ${isDeposit ? `<div class="mt-1.5 text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">定金部分支付：待补尾款 <b>¥${cur.amt - paidNum}</b>，核验后可先排课，付清锁合同后生效会员（O10）。</div>` : ''}
+        </div>
+      </div>
+
+      <!-- Optional Split / Gifts -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-2.5">
+        <button onclick="st.memSplitOpen=!st.memSplitOpen;renderScreen()" class="w-full flex items-center justify-between text-xs font-semibold text-slate-700">
+          <span>业绩分账与赠课/教学用品（选填）</span>
+          <span class="text-teal-700">${st.memSplitOpen?'收起 ▴':'展开 ▾'}</span>
+        </button>
+        ${st.memSplitOpen ? `
+          <div class="pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+            <div class="p-2.5 rounded-lg bg-slate-50">${st.memSignType==='NEW' ? '新签默认分账（O17）：谈单老师 20% + 下单人 80%（合计 100%）' : '续费默认不分账（100% 归下单人）'}</div>
+            <input placeholder="赠送课时（选填）" class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm"/>
+            <input placeholder="赠送增值服务 / 教学用品（选填）" class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm"/>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Contract Photo + Payment Proof Upload -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-2">
+        <div class="text-xs font-semibold text-slate-700">纸质合同照片与付款凭证 <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">（合计 ≤10MB）</span></div>
+        <button onclick="st.memProofUploaded=true;renderScreen();showToast('已拍照上传合同与收款凭证（2张）','success')" class="w-full h-24 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 text-xs" style="${st.memProofUploaded?'border-color:#0fd9c9;background:#e5faf7;color:#0f766e;':'border-color:#cbd5e1;background:#f8fafc;color:#64748b;'}">
+          ${icon(st.memProofUploaded?'check':'upload','w-5 h-5')}
+          <span>${st.memProofUploaded ? '已上传：纸质合同.jpg + 付款截图.jpg（点击补拍）' : '手机直接拍照 / 相册选择合同与付款截图'}</span>
+        </button>
+      </div>
+    </div>
+    <div class="shrink-0 bg-white border-t border-slate-200 p-3">
+      <button onclick="if(!st.memProofUploaded){showToast('请先拍照上传合同与付款凭证','warn');return;}st.memSubmitting=true;renderScreen();setTimeout(()=>{st.memSubmitting=false;st.memProofUploaded=false;st.orderVariant=${isDeposit?"'BALANCE'":"'PAID_LOCK'"};showToast('报名订单已提交，等待运营核验','success');goScreen('order_detail');},800)" ${st.memSubmitting?'disabled':''} class="w-full h-12 rounded-xl font-semibold text-sm text-white" style="background:#ff6f6f;">${st.memSubmitting?'防重提交中...':'提交会员报名订单'}</button>
+    </div>
+  `;
+}
+
 function renderDetail() {
   const s = st.detailSubject;
   const isMember = s === 'BASKETBALL';
   const uncreated = s === 'BADMINTON';
+  const canCreateOrder = ['SALES','COACH','TEACHER','OPERATIONS','YIGUAN'].includes(R().code);
   return `
-    ${renderSubHeader('学员详情', 'my_intents')}
+    ${renderSubHeader('学员详情', 'my_intents', `<button onclick="openEditStudentSheet()" class="h-9 px-2.5 rounded-lg text-xs font-medium text-teal-700 bg-teal-50 mr-1">编辑资料</button>`)}
     <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
-      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg" style="background:#e5faf7;color:#0f766e;">林</div>
-        <div><div class="text-base font-bold text-slate-900">林子轩 <span class="text-xs font-normal text-slate-500">8岁·男·二年级</span></div><div class="text-xs font-mono text-slate-700 mt-0.5">138 6621 5621 · 母亲 · 转介绍</div></div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg" style="background:#e5faf7;color:#0f766e;">林</div>
+          <div class="min-w-0 flex-1"><div class="text-base font-bold text-slate-900">林子轩 <span class="text-xs font-normal text-slate-500">8岁·男·二年级</span></div><div class="text-xs font-mono text-slate-700 mt-0.5">138 6621 5621 · 母亲 · 转介绍</div></div>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${st.detailTags.map(t=>`<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-xs shrink-0">${t}</span>`).join('')}
+          <button onclick="openEditStudentSheet()" class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs shrink-0">+ 标签</button>
+        </div>
+        ${canCreateOrder ? `
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+            <button onclick="${isMember?'openTrialEntryForMember()':"goScreen('trial_enroll')"}" class="h-10 rounded-xl border border-teal-400 text-teal-700 bg-teal-50/50 text-xs font-semibold">报体验课</button>
+            <button onclick="goScreen('member_enroll')" class="h-10 rounded-xl text-white text-xs font-semibold" style="background:#ff6f6f;">报名会员</button>
+          </div>
+        ` : ''}
       </div>
       <div class="grid grid-cols-3 gap-1.5">
         ${[['BASKETBALL','篮球','会员'],['ENGLISH','英语','意向'],['BADMINTON','羽毛球','未建档']].map(([k,l,sub])=>`
           <button onclick="st.detailSubject='${k}';renderScreen()" class="rounded-xl p-2 text-left border min-h-[48px]" style="${s===k?'background:#fff;border-color:#0fd9c9;box-shadow:0 0 0 1px #0fd9c9;':'background:#f8fafc;border-color:#e2e8f0;'}"><div class="text-xs font-semibold text-slate-900">${l}</div><div class="text-[11px] text-teal-700">${sub}</div></button>
         `).join('')}
       </div>
-      ${uncreated ? `<div class="bg-white rounded-xl p-6 text-center text-xs text-slate-500">该学员尚未建立羽毛球档案，可在电脑端扩科或直接发起跨科体验邀约。</div>` : `
+      ${uncreated ? `<div class="bg-white rounded-xl p-6 text-center text-xs text-slate-500">该学员尚未建立羽毛球档案，可直接点上方「报体验课」扩科或发起跨科体验邀约。</div>` : `
         <div class="rounded-xl p-3 border space-y-2" style="background:#e5faf7;border-color:#a7f3d0;">
-          <div class="flex justify-between"><span class="text-xs font-mono font-semibold text-teal-900">${isMember?'lq20250112 · 王篮馆':'yy20260412 · 高新英语馆'}</span>${statusBadge(isMember?'member':'intent',isMember?'在读会员':'预存待邀约')}</div>
+          <div class="flex justify-between"><span class="text-xs font-mono font-semibold text-teal-900">${isMember?'lq20250112 · 王篮馆':'yy20260412 · 高新英语馆'}</span>${statusBadge(isMember?(st.contractFrozen?'frozen':'member'):'intent',isMember?(st.contractFrozen?'冻结会员':'在读会员'):'预存待邀约')}</div>
           <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
-            <div class="bg-white/90 rounded-lg py-1.5"><div class="text-[10px] text-slate-400">${isMember?'剩余班课':'报课意向'}</div><div class="text-xs font-bold text-slate-900">${isMember?'24 节':'80%'}</div></div>
+            <div class="bg-white/90 rounded-lg py-1.5"><div class="text-[10px] text-slate-400">${isMember?'剩余班课':'报课意向'}</div><div class="text-xs font-bold text-slate-900">${isMember?'24 节':st.detailIntention}</div></div>
             <div class="bg-white/90 rounded-lg py-1.5"><div class="text-[10px] text-slate-400">剩余体验</div><div class="text-xs font-bold text-teal-700">${isMember?'0 节':'2 节'}</div></div>
             <div class="bg-white/90 rounded-lg py-1.5"><div class="text-[10px] text-slate-400">${isMember?'最近到店':'保护状态'}</div><div class="text-xs font-bold text-slate-800">${isMember?'2天前':'余课保护'}</div></div>
           </div>
         </div>
-        <div class="relative pl-4 space-y-2.5 before:content-[''] before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-          <div class="relative"><span class="absolute -left-4 top-3.5 w-3 h-3 rounded-full border-2 border-white" style="background:#0fd9c9;"></span><div class="bg-white rounded-xl p-3 border border-slate-100 space-y-1.5"><div class="flex justify-between text-xs"><span class="font-medium text-teal-700">电话跟进 · 本人</span><span class="text-slate-400">今天 10:25</span></div><p class="text-xs text-slate-600">家长反馈孩子周末有空，已确认下周六试听常规班并看外教互动。</p><button onclick="showToast('播放樱木外呼录音 01:42')" class="h-7 px-2.5 rounded-full bg-cyan-50 text-teal-700 text-xs flex items-center gap-1">${icon('play','w-3 h-3')} 录音 01:42</button></div></div>
+        <div class="bg-white rounded-xl p-1 grid grid-cols-3 gap-1 border border-slate-200/70">
+          ${[['follow','跟进记录'],['invite','体验邀约'],['orders','订单与合同']].map(([k,l])=>`<button onclick="st.detailSubTab='${k}';renderScreen()" class="h-9 rounded-lg text-xs font-medium" style="${st.detailSubTab===k?'background:#16202e;color:#fff;':'color:#475569;'}">${l}</button>`).join('')}
         </div>
+        ${st.detailSubTab === 'orders' ? `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-100 space-y-2.5">
+            <div onclick="st.orderVariant='BALANCE';goScreen('order_detail')" class="cursor-pointer space-y-1">
+              <div class="flex justify-between"><span class="text-xs font-mono text-slate-500">ORD-20261216-018</span>${statusBadge('pending','部分支付')}</div>
+              <div class="text-sm font-semibold text-slate-900">60节全年进阶班课包</div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">有效期至 2027-06-30</span><span class="font-semibold" style="color:#ff6f6f;">待补 ¥3,800 ›</span></div>
+            </div>
+            ${isMember ? `
+              <div class="flex gap-2 pt-2 border-t border-slate-100">
+                <button onclick="st.contractFrozen=!st.contractFrozen;showToast(st.contractFrozen?'合同已冻结（O24）':'合同已解冻，有效期自动顺延','success');renderScreen()" class="flex-1 h-10 rounded-xl border border-indigo-200 text-indigo-700 bg-indigo-50/50 text-xs font-semibold">${st.contractFrozen?'解冻合同':'冻结合同'}</button>
+                <button onclick="openContractExtensionSheet()" class="flex-1 h-10 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold">申请延期</button>
+              </div>
+            ` : ''}
+          </div>
+        ` : st.detailSubTab === 'invite' ? `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-100 space-y-1.5">
+            <div class="flex justify-between"><span class="text-sm font-semibold">12月20日 14:00</span>${statusBadge('pending','待到访')}</div>
+            <div class="text-xs text-slate-500">高新英语馆 · 自然拼读L1班 · 到访由考勤自动判定</div>
+          </div>
+        ` : `
+          <div class="relative pl-4 space-y-2.5 before:content-[''] before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+            <div class="relative"><span class="absolute -left-4 top-3.5 w-3 h-3 rounded-full border-2 border-white" style="background:#0fd9c9;"></span><div class="bg-white rounded-xl p-3 border border-slate-100 space-y-1.5"><div class="flex justify-between text-xs"><span class="font-medium text-teal-700">电话跟进 · 本人</span><span class="text-slate-400">今天 10:25</span></div><p class="text-xs text-slate-600">家长反馈孩子周末有空，已确认下周六试听常规班并看外教互动。</p><button onclick="showToast('播放樱木外呼录音 01:42')" class="h-7 px-2.5 rounded-full bg-cyan-50 text-teal-700 text-xs flex items-center gap-1">${icon('play','w-3 h-3')} 录音 01:42</button></div></div>
+          </div>
+        `}
       `}
     </div>
     ${!uncreated ? `
@@ -2035,9 +2330,78 @@ function renderOrders() {
   if (!r.hasOrderTab) {
     return renderNoAccessScreen('订单管理', '教研主管（RESEARCH_HEAD）无 commerce:order:read 权限，因此底部导航栏已自动隐藏「订单」Tab，避免进入后 403。');
   }
+  const tabs = [
+    { k:'LIST', l:'订单管理' },
+    { k:'BALANCE', l:'待补尾款(2)' },
+    ...(r.hasRenewTab ? [{ k:'RENEW', l:'续费提醒(5)' }] : [])
+  ];
+  if (!tabs.some(t => t.k === st.orderTab)) st.orderTab = 'LIST';
+
+  const orderRows = [
+    { no:'ORD-20261216-018', name:'林子轩', subj:'BASKETBALL', venue:'王篮馆', pkg:'60节全年进阶班课包', paid:'¥1,000', due:'¥3,800', dueRed:true, stType:'pending', stText:'部分支付', variant:'BALANCE' },
+    { no:'ORD-20261215-004', name:'陈思语', subj:'ENGLISH', venue:'高新英语馆', pkg:'30节半年标准班课包', paid:'¥2,680', due:'¥0', dueRed:false, stType:'paidLock', stText:'已付清待确认合同', variant:'PAID_LOCK' },
+    { no:'ORD-20261218-092', name:'赵一诺', subj:'BADMINTON', venue:'乐羽馆', pkg:'60节全年进阶班课包', paid:'¥0', due:'¥0', dueRed:false, stType:'rejected', stText:'已驳回', variant:'REJECTED' }
+  ];
+  const shown = st.orderTab === 'BALANCE' ? orderRows.filter(x => x.dueRed) : orderRows;
+
+  return `
+    <div class="shrink-0 bg-white px-4 h-12 flex items-center justify-between border-b border-slate-100">
+      <span class="text-[17px] font-semibold text-slate-900">订单与续费</span>
+      <button onclick="goScreen('member_enroll')" class="h-9 px-3 rounded-lg text-xs font-semibold text-white" style="background:#ff6f6f;">+ 报名会员</button>
+    </div>
+    <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      ${tabs.map(t => `<button onclick="st.orderTab='${t.k}';renderScreen()" class="px-3 h-9 rounded-full text-xs font-medium shrink-0" style="${st.orderTab===t.k?'background:#0fd9c9;color:#0f172a;font-weight:600;':'background:#f1f5f9;color:#475569;'}">${t.l}</button>`).join('')}
+    </div>
+    <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-2.5">
+      ${st.orderTab === 'RENEW' ? `
+        <div class="rounded-xl px-3 py-2 text-xs bg-sky-50 border border-sky-200 text-sky-700">仅督导/区管/运营/一管具 commerce:lesson-account:read 权限，展示剩余 ≤8 节在读账户（手机号脱敏）。</div>
+        ${[
+          { name:'周浩然', subj:'BASKETBALL', venue:'王篮馆', left:'4 节', exp:'2027-01-12', owner:'陈志强', phone:'139****7788' },
+          { name:'孙铭泽', subj:'BASKETBALL', venue:'王篮馆', left:'2 节', exp:'2026-12-30', owner:'陈志强', phone:'136****3210' }
+        ].map(rw => `
+          <div onclick="goScreen('detail')" class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-1.5 cursor-pointer">
+            <div class="flex justify-between items-center"><div class="flex items-center gap-1.5"><span class="text-[15px] font-semibold text-slate-900">${rw.name}</span>${subjectBadge(rw.subj)}</div><span class="text-sm font-bold tabular-nums" style="color:#ff6f6f;">剩 ${rw.left}</span></div>
+            <div class="text-xs text-slate-500">${rw.venue} · 到期 ${rw.exp} · 顾问：${rw.owner} · ${rw.phone}</div>
+          </div>
+        `).join('')}
+      ` : shown.map(o => `
+        <div onclick="st.orderVariant='${o.variant}';goScreen('order_detail')" class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between"><span class="text-xs font-mono text-slate-400">${o.no}</span>${statusBadge(o.stType, o.stText)}</div>
+          <div class="flex items-center gap-1.5"><span class="text-[15px] font-semibold text-slate-900">${o.name}</span>${subjectBadge(o.subj)}<span class="text-xs text-slate-500 truncate">${o.venue}</span></div>
+          <div class="text-xs text-slate-600 truncate">${o.pkg}</div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-50 tabular-nums">
+            <span class="text-slate-500">实付 ${o.paid}</span>
+            <span class="font-semibold" style="color:${o.dueRed?'#ff6f6f':'#0f766e'};">${o.dueRed?'待补 '+o.due+' ›':'查看详情 ›'}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${renderBottomTabs('orders')}
+  `;
+}
+
+function openBalanceProofSheet() {
+  openSheet(`
+    <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+      <div><div class="text-sm font-semibold text-slate-900">上传线下补尾款凭证</div><div class="text-xs text-slate-400">待补尾款 ¥3,800（提交后待运营核验）</div></div>
+      <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+    </div>
+    <div class="p-4 space-y-3 text-sm">
+      <div><div class="text-xs font-medium text-slate-700 mb-1">补款实付金额（元）*</div><input type="number" value="3800" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm font-mono font-semibold"/></div>
+      <div class="grid grid-cols-4 gap-1.5">${['微信','支付宝','现金','银行转账'].map(m=>`<button onclick="st.balancePayMethod='${m}';openBalanceProofSheet()" class="h-10 rounded-lg text-xs border ${st.balancePayMethod===m?'border-teal-400 bg-teal-50 text-teal-800 font-semibold':'border-slate-200 text-slate-600'}">${m}</button>`).join('')}</div>
+      <button onclick="showToast('已拍照选择补款截图')" class="w-full h-20 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-xs text-slate-500">${icon('upload','w-5 h-5 text-teal-600')}<span>点击拍照 / 上传付款凭证</span></button>
+    </div>
+    <div class="p-4 border-t border-slate-100 flex gap-2.5">
+      <button onclick="closeSheet()" class="flex-1 h-11 rounded-xl border border-slate-200 text-sm text-slate-700">取消</button>
+      <button onclick="closeSheet();st.orderVariant='PAID_LOCK';showToast('补款凭证已提交待审核','success');renderScreen()" class="flex-1 h-11 rounded-xl text-sm font-semibold text-slate-900" style="background:#0fd9c9;">提交补款凭证</button>
+    </div>
+  `);
+}
+
+function renderOrderDetail() {
   const v = st.orderVariant;
   return `
-    ${renderSubHeader('订单详情', 'home', r.hasRenewTab ? `<span class="text-[11px] px-2 py-1 rounded bg-teal-50 text-teal-700 mr-1">含续费提醒</span>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-400 mr-1">无续费提醒Tab</span>`)}
+    ${renderSubHeader('订单详情', 'orders')}
     <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2 flex gap-1.5">
       ${[['BALANCE','待补尾款'],['REJECTED','已驳回'],['PAID_LOCK','已付清待确认合同']].map(([k,l])=>`<button onclick="st.orderVariant='${k}';renderScreen()" class="flex-1 h-8 rounded-lg text-xs border" style="${v===k?'background:#16202e;color:#fff;border-color:#16202e;':'background:#f8fafc;color:#475569;border-color:#e2e8f0;'}">${l}</button>`).join('')}
     </div>
@@ -2050,9 +2414,9 @@ function renderOrders() {
           <div><div class="text-[11px] text-slate-400">待补尾款</div><div class="text-sm font-bold" style="color:${v==='BALANCE'?'#ff6f6f':'#64748b'};">${v==='BALANCE'?'¥3,800':'¥0'}</div></div>
         </div>
       </div>
-      ${v==='REJECTED' ? `<div class="rounded-xl p-3.5 border border-rose-200 text-xs text-rose-700" style="background:#fff1f2;"><b>运营驳回（本单已终止 O04）：</b>课次与合同不符，请核对后在电脑端重新下单。</div>` : ''}
+      ${v==='REJECTED' ? `<div class="rounded-xl p-3.5 border border-rose-200 text-xs text-rose-700" style="background:#fff1f2;"><b>运营驳回（本单已终止 O04）：</b>课次与合同不符，请核对后重新发起报名订单。</div>` : ''}
     </div>
-    ${v==='BALANCE' ? `<div class="shrink-0 bg-white border-t border-slate-200 p-3 flex gap-2"><button onclick="showToast('已登记催款记录','success')" class="h-11 px-4 rounded-xl border border-slate-200 text-xs text-slate-700">登记催款</button><button onclick="showToast('打开上传线下补款凭证 Bottom Sheet')" class="h-11 flex-1 rounded-xl text-xs font-semibold text-slate-900" style="background:#0fd9c9;">上传补款凭证</button></div>` : renderBottomTabs('orders')}
+    ${v==='BALANCE' ? `<div class="shrink-0 bg-white border-t border-slate-200 p-3 flex gap-2"><button onclick="showToast('已登记催款记录','success')" class="h-11 px-4 rounded-xl border border-slate-200 text-xs text-slate-700">登记催款</button><button onclick="openBalanceProofSheet()" class="h-11 flex-1 rounded-xl text-xs font-semibold text-slate-900" style="background:#0fd9c9;">上传补款凭证</button></div>` : `<div class="shrink-0 bg-white border-t border-slate-200 px-4 py-3 text-center text-xs text-slate-400">财务核验与锁定合同请在审批中心或电脑端处理</div>`}
   `;
 }
 
@@ -2094,9 +2458,11 @@ function renderScreen() {
     my_members: renderMyMembers, campus_members: renderCampusMembers, public_pool: renderPublicPool,
     invitations: renderInvitations, courses: renderCourses, deduction: renderDeduction,
     messages: renderMessages, approvals: renderApprovals, search: renderSearch,
+    todo_dial: renderTodoDial,
     student_new: renderStudentNew,
-    detail: renderDetail, followup: renderFollowUp, invitation_new: renderInvitationNew,
-    orders: renderOrders, me: renderMe
+    detail: renderDetail, trial_enroll: renderTrialEnroll, member_enroll: renderMemberEnroll,
+    followup: renderFollowUp, invitation_new: renderInvitationNew,
+    orders: renderOrders, order_detail: renderOrderDetail, me: renderMe
   };
   root.innerHTML = (map[st.screen] || renderHome)();
 }
