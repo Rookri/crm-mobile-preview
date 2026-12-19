@@ -34,6 +34,7 @@ svg { display: inline-block; vertical-align: middle; }
 .active\:bg-slate-100:active{background-color:rgb(241 245 249);}
 .active\:bg-slate-200\/70:active{background-color:rgba(226,232,240,0.7);}
 .animate-pulse{animation:tw-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite;}
+.animate-spin{animation:tw-spin 1s linear infinite;}
 .antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
 .before\:absolute::before{position:absolute;}
 .before\:bg-slate-200::before{background-color:rgb(226 232 240);}
@@ -97,6 +98,7 @@ svg { display: inline-block; vertical-align: middle; }
 .flex-1{flex:1 1 0%;}
 .flex-col{flex-direction:column;}
 .flex-wrap{flex-wrap:wrap;}
+.focus\:border-teal-500:focus{border-color:rgb(20 184 166);}
 .font-bold{font-weight:700;}
 .font-medium{font-weight:500;}
 .font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;}
@@ -680,6 +682,7 @@ const MODULE_META = [
 
 const SUBPAGES = [
   { id: 'search',     label: '客户查询（全站搜索）' },
+  { id: 'student_new', label: '添加意向学员（新建表单）' },
   { id: 'detail',     label: '学员详情（按3科分Tab）' },
   { id: 'followup',   label: '写跟进（拨号后补记）' },
   { id: 'invitation_new', label: '创建体验邀约' },
@@ -700,6 +703,7 @@ const SCREEN_API_INFO = {
   messages:       { name: '09 · 消息通知', desc: '展示未读/全部业务提醒，点击单条自动标为已读并跳对应 H5 页面；区管因后端无 reporting:notification:read 自动隐藏。', apis: ['GET /api/v1/notifications', 'PATCH /api/v1/notifications/{id}/read'] },
   approvals:      { name: '10 · 审批中心', desc: '仅督导(4类管辖馆)与运营/一管(13类全机构)可见，严格区分审批层级且禁自审；驳回必填原因，批准带防重锁死。', apis: ['POST /api/v1/lead-inbox/{id}/archive-decision', 'POST /api/v1/orders/{id}/member-contract/approve', 'POST /api/v1/quick-trial-contracts/{id}/approve'] },
   search:         { name: '全局客户查询', desc: '1字姓名/完整手机号/科目编号查跨科主档摘要，遵守 R07 不暴露完整电话，识别同号多子女并支持公海科目直领。', apis: ['GET /api/v1/customer-lookup/enrollment', 'POST /api/v1/lead-pool/{entry}/claim-public'] },
+  student_new:    { name: '添加意向学员', desc: '严格对齐 PC 端仅 4 项必填（姓名/联系人电话+关系/出生日期/单选意向科目），选填项默认折叠；内置 SP03 同手机号 2 选 1 查重弹窗与幂等防重提交。', apis: ['GET /api/v1/student-registrations/venues?subjectCode=', 'POST /api/v1/student-registrations (Idempotency-Key)'] },
   detail:         { name: '学员详情（核心页）', desc: '基础主档 + 按篮球/羽毛球/英语分 Tab + 3列资产胶囊 + 跟进时间轴 + 底部固定 44px 一键拨号/写跟进/邀约/释放封存。', apis: ['GET /api/v1/students/{id}', 'GET /api/v1/students/{id}/subject-identities', 'GET /api/v1/students/{id}/follow-ups/page'] },
   followup:       { name: '写跟进', desc: '仅2项必填（跟进方式+沟通内容），支持拨号后自动承接、AI录音草稿、快捷短语追加、同步建下次计划与幂等防重提交。', apis: ['POST /api/v1/students/{id}/follow-ups', 'GET .../phone-follow-up/draft/latest'] },
   invitation_new: { name: '创建体验邀约', desc: '支持跨校区邀约，班课联动当天排课班次，1对1自选时间，只读展示剩余体验课次，可选转介绍。', apis: ['GET /api/v1/invitations/teaching-locations', 'GET /api/v1/invitations/time-options', 'POST /api/v1/invitations'] },
@@ -753,7 +757,16 @@ const st = {
   balancePayMethod: '微信',
   quotaUsed: 142,
   claimedPoolIds: [],
-  chartIdx: 5
+  chartIdx: 5,
+  // New Intent Student Form
+  nsName: '',
+  nsPhone: '',
+  nsRelation: '母亲',
+  nsBirth: '2019-06-15',
+  nsSubject: 'BASKETBALL',
+  nsMoreOpen: false,
+  nsSubmitting: false,
+  addedIntents: []
 };
 
 function R() { return ROLES[st.role]; }
@@ -1158,12 +1171,13 @@ function renderHome() {
 // ========================
 function renderMyIntents() {
   const rows = [
+    ...st.addedIntents,
     { name:'陈思语', age:'7岁·女', subj:'BASKETBALL', stType:'intent', stText:'预存待邀约', venue:'王篮馆', int:'80%', cd:'余课保护中', warn:false, phone:'13866215621', last:'今天 10:25', note:'家长反馈周六下午4点可以来王篮馆试听U8基础班。' },
     { name:'林子轩', age:'8岁·男', subj:'ENGLISH', stType:'paidLock', stText:'已付清待确认合同', venue:'高新英语馆', int:'100%', cd:'余课保护中', warn:false, phone:'13866215621', last:'昨天 18:10', note:'全款已核验，等待运营确认合同内容后锁定生效。' },
     { name:'赵一诺', age:'9岁·男', subj:'BADMINTON', stType:'pending', stText:'到店未转化', venue:'乐羽馆', int:'60%', cd:'剩 2 天释放', warn:true, phone:'13970128834', last:'3天前', note:'体验后孩子很喜欢，约好周五晚回访确认正式班课方案。' }
   ];
   return `
-    ${renderSubHeader('我的意向学员', 'home', `<button onclick="goScreen('search')" class="w-11 h-11 flex items-center justify-center text-slate-600">${icon('search','w-5 h-5')}</button>`)}
+    ${renderSubHeader('我的意向学员', 'home', `<div class="flex items-center gap-1 mr-1"><button onclick="goScreen('search')" class="w-9 h-9 flex items-center justify-center rounded-full text-slate-600">${icon('search','w-4 h-4')}</button><button onclick="goScreen('student_new')" class="h-9 px-3 rounded-lg text-xs font-semibold text-white shrink-0" style="background:#ff6f6f;">+ 添加</button></div>`)}
     <div class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2 space-y-2">
       <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg" style="background:#e5faf7;color:#0f766e;">
         <span>我的意向 <b>${st.quotaUsed}</b> 人 · 库容上限 ${R().quota.split('/')[0]}</span>
@@ -1821,6 +1835,124 @@ function renderSearch() {
   `;
 }
 
+function submitNewStudent(forceChoice) {
+  if (st.nsSubmitting) return;
+  const name = (document.getElementById('ns-name')?.value || st.nsName).trim();
+  const phone = (document.getElementById('ns-phone')?.value || st.nsPhone).trim();
+  if (!name) { showToast('请填写学员姓名（必填）', 'warn'); return; }
+  if (!/^1\d{10}$/.test(phone)) { showToast('请输入正确的 11 位联系人手机号', 'warn'); return; }
+  st.nsName = name;
+  st.nsPhone = phone;
+  // Simulate SP03 same-phone duplicate check when matching 林子轩's phone
+  if (phone === '13866215621' && !forceChoice) {
+    openSheet(`
+      <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex items-center justify-between">
+        <div class="text-sm font-semibold text-slate-900">同手机号查重确认（SP03）</div>
+        <button onclick="closeSheet()" class="w-11 h-11 flex items-center justify-center text-slate-500">${icon('x','w-5 h-5')}</button>
+      </div>
+      <div class="p-4 space-y-3 text-sm">
+        <div class="rounded-xl p-3 border bg-amber-50 border-amber-200 text-xs text-amber-800 leading-relaxed">
+          手机号 <b class="font-mono">13866215621</b> 下已存在学员档案「<b>林子轩</b>（篮球在读会员）」，请选择本次建档关系：
+        </div>
+        <button onclick="closeSheet();submitNewStudent('EXISTING_STUDENT')" class="w-full text-left p-3 rounded-xl border border-teal-400 bg-teal-50/50">
+          <div class="text-sm font-semibold text-slate-900">沿用原档（同一个孩子）</div>
+          <div class="text-xs text-slate-500 mt-0.5">直接复用原主档并保存「${name}」为别名，无需等待原持有人审批</div>
+        </button>
+        <button onclick="closeSheet();submitNewStudent('ANOTHER_CHILD')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white">
+          <div class="text-sm font-semibold text-slate-900">同一家庭的另一个孩子（兄弟姐妹）</div>
+          <div class="text-xs text-slate-500 mt-0.5">创建独立学员主档，共用同一家长手机号，独立计入库容</div>
+        </button>
+      </div>
+    `);
+    return;
+  }
+  st.nsSubmitting = true;
+  renderScreen();
+  setTimeout(() => {
+    st.nsSubmitting = false;
+    st.addedIntents.unshift({
+      name, age:'7岁', subj: st.nsSubject, stType:'intent', stText:'从未预存',
+      venue:'待核验/选填馆', int:'60%', cd:'剩 30 天释放', warn:false,
+      phone, last:'刚刚新建', note:`新建意向学员（${st.nsRelation} · ${forceChoice==='ANOTHER_CHILD'?'同家庭多子女独立建档':forceChoice==='EXISTING_STUDENT'?'已沿用原档':'新主档'}）`
+    });
+    st.quotaUsed += 1;
+    st.nsName = '';
+    st.nsPhone = '';
+    showToast(`已新建意向学员「${name}」`, 'success');
+    goScreen('my_intents');
+  }, 750);
+}
+
+function renderStudentNew() {
+  const venues = st.nsSubject === 'BASKETBALL' ? ['暂不指定球馆（选填）','王篮馆','豫章篮球馆','高新篮球馆','三篮馆']
+               : st.nsSubject === 'BADMINTON' ? ['暂不指定球馆（选填）','王羽馆','乐羽馆','劲羽馆','三羽馆']
+               : ['暂不指定球馆（选填）','王英馆','乐英馆','高新英语馆','三英馆'];
+  return `
+    ${renderSubHeader('添加意向学员', 'my_intents')}
+    <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+      <!-- Required 4 Fields (100% Aligned with PC CreateStudentDialog) -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">基本信息（4 项必填，与 PC 端一致）</span>
+          <button onclick="st.nsName='林小宝';st.nsPhone='13866215621';renderScreen();showToast('已填入示例同号，点击提交可体验 SP03 查重')" class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background:#e5faf7;color:#0f766e;">模拟同号查重</button>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1">学员姓名 <span class="text-rose-500">*</span></div>
+          <input id="ns-name" value="${st.nsName}" oninput="st.nsName=this.value" maxlength="100" placeholder="请输入学员姓名" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-teal-500"/>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1">联系人电话 <span class="text-rose-500">*</span></div>
+          <div class="flex gap-2">
+            <select onchange="st.nsRelation=this.value" class="h-11 rounded-lg border border-slate-200 px-2.5 text-sm bg-white text-slate-700 shrink-0">
+              ${['母亲','父亲','其他监护人'].map(r => `<option ${st.nsRelation===r?'selected':''}>${r}</option>`).join('')}
+            </select>
+            <input id="ns-phone" type="tel" value="${st.nsPhone}" oninput="st.nsPhone=this.value" maxlength="11" placeholder="11位手机号" class="flex-1 h-11 rounded-lg border border-slate-200 px-3 text-sm font-mono outline-none focus:border-teal-500"/>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1">出生日期 <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">（自动推算年级）</span></div>
+          <input type="date" value="${st.nsBirth}" onchange="st.nsBirth=this.value" class="w-full h-11 rounded-lg border border-slate-200 px-3 text-sm text-slate-800"/>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-700 mb-1.5">意向科目（单选）<span class="text-rose-500">*</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            ${[['BASKETBALL','篮球'],['BADMINTON','羽毛球'],['ENGLISH','英语']].map(([k,l]) => `
+              <button onclick="st.nsSubject='${k}';renderScreen()" class="h-11 rounded-xl text-xs font-semibold border transition" style="${st.nsSubject===k?'background:#0fd9c9;border-color:#0fd9c9;color:#0f172a;':'background:#f8fafc;border-color:#e2e8f0;color:#475569;'}">${l}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Fields (Collapsible) -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200/70 space-y-3">
+        <button onclick="st.nsMoreOpen=!st.nsMoreOpen;renderScreen()" class="w-full flex items-center justify-between text-xs font-semibold text-slate-700">
+          <span>更多选填信息（球馆 / 性别 / 意向度 / 渠道 / 备注）</span>
+          <span class="text-teal-700">${st.nsMoreOpen ? '收起 ▴' : '展开 ▾'}</span>
+        </button>
+        ${st.nsMoreOpen ? `
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div>
+              <div class="text-xs text-slate-500 mb-1">球馆（选填，报课或公海认领时必选）</div>
+              <select class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm bg-white">${venues.map(v=>`<option>${v}</option>`).join('')}</select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><div class="text-xs text-slate-500 mb-1">性别</div><select class="w-full h-10 rounded-lg border border-slate-200 px-2.5 text-sm bg-white"><option>未知</option><option>男</option><option>女</option></select></div>
+              <div><div class="text-xs text-slate-500 mb-1">来源渠道</div><select class="w-full h-10 rounded-lg border border-slate-200 px-2.5 text-sm bg-white"><option>地推传单</option><option>转介绍</option><option>抖音留资</option><option>自主上门</option><option>其他</option></select></div>
+            </div>
+            <input placeholder="在读学校（选填）" class="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm"/>
+            <textarea rows="2" maxlength="1000" placeholder="学员备注（选填，最多1000字）" class="w-full rounded-lg border border-slate-200 p-2.5 text-sm"></textarea>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+    <div class="shrink-0 bg-white border-t border-slate-200 p-3">
+      <button onclick="submitNewStudent()" ${st.nsSubmitting?'disabled':''} class="w-full h-12 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2" style="background:#ff6f6f;opacity:${st.nsSubmitting?'0.8':'1'};">
+        ${st.nsSubmitting ? `${icon('loader','w-4 h-4 animate-spin')} 正在防重提交...` : '提交添加意向学员'}
+      </button>
+    </div>
+  `;
+}
+
 function renderDetail() {
   const s = st.detailSubject;
   const isMember = s === 'BASKETBALL';
@@ -1962,6 +2094,7 @@ function renderScreen() {
     my_members: renderMyMembers, campus_members: renderCampusMembers, public_pool: renderPublicPool,
     invitations: renderInvitations, courses: renderCourses, deduction: renderDeduction,
     messages: renderMessages, approvals: renderApprovals, search: renderSearch,
+    student_new: renderStudentNew,
     detail: renderDetail, followup: renderFollowUp, invitation_new: renderInvitationNew,
     orders: renderOrders, me: renderMe
   };
